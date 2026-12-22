@@ -2,6 +2,7 @@
 
 import axios from "axios";
 import type { AxiosInstance } from "axios";
+import { describeRequestError } from "../request-error";
 import {
   CognitoUser,
   CognitoUserPool,
@@ -85,8 +86,12 @@ export class SolarEdgeDiagramScraperService {
 
   async getTree(): Promise<SolarEdgeTree> {
     const url = `https://monitoring.solaredge.com/services/charts/site/${this.siteId}/tree`;
-    const response = await this.api.get(url);
-    return response.data as SolarEdgeTree;
+    try {
+      const response = await this.api.get(url);
+      return response.data as SolarEdgeTree;
+    } catch (error: any) {
+      throw describeRequestError("getTree", error, this.siteId);
+    }
   }
 
   extractItemsFromTreeByItemType(
@@ -251,8 +256,16 @@ export class SolarEdgeDiagramScraperService {
     const url =
       `https://monitoring.solaredge.com/services/layout/energy/site/${this.siteId}` +
       `?chart-time-unit=years&start-date=${startDate}&end-date=${endDate}&measurement-types=production`;
-    const response = await this.api.get(url);
-    return response.data.energy as number;
+    try {
+      const response = await this.api.get(url);
+      return response.data.energy as number;
+    } catch (error: any) {
+      throw describeRequestError(
+        "getLifetimeEnergy (site)",
+        error,
+        this.siteId,
+      );
+    }
   }
 
   private async getDeviceLifetimeEnergy(
@@ -265,8 +278,16 @@ export class SolarEdgeDiagramScraperService {
     const url =
       `https://monitoring.solaredge.com/services/layout/energy-graph/site/${this.siteId}/${urlSegment}` +
       `?chart-time-unit=years&start-date=${startDate}&end-date=${endDate}&${serialParam}=${encodeURIComponent(serial)}`;
-    const response = await this.api.get(url);
-    return response.data.totalEnergy ?? null;
+    try {
+      const response = await this.api.get(url);
+      return response.data.totalEnergy ?? null;
+    } catch (error: any) {
+      throw describeRequestError(
+        `getLifetimeEnergy (${urlSegment} ${serial})`,
+        error,
+        this.siteId,
+      );
+    }
   }
 
   private async mapWithConcurrency<T, R>(
