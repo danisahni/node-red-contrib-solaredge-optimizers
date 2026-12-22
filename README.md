@@ -20,6 +20,8 @@ There are three nodes available with different approaches to scrape data from th
 
 Please migrate to the **solaredge-diagram-data-scraper** node below - select **OPTIMIZER** under _Types_ to get equivalent per-optimizer data. The diagram-data-scraper node covers everything this node did (and more), using SolarEdge's current authentication.
 
+An example flow that shows the old node next to its replacement is provided in [examples/migrateFromOptimizersNodeExample.json](./examples/migrateFromOptimizersNodeExample.json).
+
 ### solaredge-diagram-data-scraper Node
 
 This node collects data from the diagram page of the solaredge monitoring platform for the current day (or a past date range, see below).

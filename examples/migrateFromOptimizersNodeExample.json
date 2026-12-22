@@ -1,0 +1,151 @@
+[
+    {
+        "id": "migrationComment1",
+        "type": "comment",
+        "z": "3f6a1c9e7b2d4058",
+        "name": "Migrate from solaredge-optimizers to solaredge-diagram-data-scraper",
+        "info": "The solaredge-optimizers node is deprecated: SolarEdge retired the API endpoints it relied on, so it only outputs a deprecation error.\n\nTo migrate:\n\n1. Replace it with the solaredge-diagram-data-scraper node.\n2. Enter your username, password and site ID again.\n3. Select OPTIMIZER under Types and choose the parameters you need.\n4. Check the nodes that process the output, as its structure differs from the old node.\n\nThen delete the old node.",
+        "x": 350,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "migrationComment2",
+        "type": "comment",
+        "z": "3f6a1c9e7b2d4058",
+        "name": "Before: deprecated, returns no data",
+        "info": "",
+        "x": 230,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "migrationInjectOld1",
+        "type": "inject",
+        "z": "3f6a1c9e7b2d4058",
+        "name": "Trigger",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 150,
+        "y": 180,
+        "wires": [
+            [
+                "migrationOldNode1"
+            ]
+        ]
+    },
+    {
+        "id": "migrationOldNode1",
+        "type": "solaredge-optimizers",
+        "z": "3f6a1c9e7b2d4058",
+        "siteId": "12345",
+        "timeUnit": 4,
+        "timeZoneSettings": "UTC",
+        "collectAdditionalInfo": true,
+        "formatForInfluxDb": false,
+        "influxDbMeasurement": "optimizers",
+        "x": 390,
+        "y": 180,
+        "wires": [
+            [
+                "migrationDebugOld1"
+            ]
+        ]
+    },
+    {
+        "id": "migrationDebugOld1",
+        "type": "debug",
+        "z": "3f6a1c9e7b2d4058",
+        "name": "deprecation error",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 660,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "migrationComment3",
+        "type": "comment",
+        "z": "3f6a1c9e7b2d4058",
+        "name": "After: optimizer data from the current node",
+        "info": "",
+        "x": 250,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "migrationInjectNew1",
+        "type": "inject",
+        "z": "3f6a1c9e7b2d4058",
+        "name": "Trigger",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 150,
+        "y": 300,
+        "wires": [
+            [
+                "migrationNewNode1"
+            ]
+        ]
+    },
+    {
+        "id": "migrationNewNode1",
+        "type": "solaredge-diagram-data-scraper",
+        "z": "3f6a1c9e7b2d4058",
+        "siteId": "12345",
+        "timeZoneSettings": "UTC",
+        "collectLifetimeEnergy": false,
+        "formatForInfluxDb": false,
+        "influxDbMeasurement": "optimizers",
+        "selectedItemTypes": [
+            "OPTIMIZER"
+        ],
+        "selectedSiteParameters": [],
+        "selectedInverterParameters": [],
+        "selectedStringParameters": [],
+        "selectedOptimizerParameters": [
+            "PRODUCTION_POWER",
+            "PRODUCTION_ENERGY"
+        ],
+        "selectedMeterParameters": [],
+        "selectedBatteryParameters": [],
+        "x": 390,
+        "y": 300,
+        "wires": [
+            [
+                "migrationDebugNew1"
+            ]
+        ]
+    },
+    {
+        "id": "migrationDebugNew1",
+        "type": "debug",
+        "z": "3f6a1c9e7b2d4058",
+        "name": "optimizer data",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 650,
+        "y": 300,
+        "wires": []
+    }
+]
