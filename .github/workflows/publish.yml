@@ -1,0 +1,48 @@
+# Builds the package and stages it on npm when a version tag is pushed
+# (npm version patch && git push --follow-tags). The staged version goes
+# public once a maintainer approves it on npmjs.com ("Staged Packages").
+#
+# Authentication uses npm trusted publishing (OIDC), so no npm token is
+# stored here. The trusted publisher on npmjs.com refers to this file by name:
+# renaming it breaks publishing.
+name: Publish to npm
+
+on:
+  push:
+    tags: ["v*"]
+  # Manual run for the version in package.json of the selected branch or tag
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # required for trusted publishing
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false # no caching in release builds
+
+      - name: Check that the tag matches package.json
+        if: github.ref_type == 'tag'
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json ($version)"
+            exit 1
+          fi
+
+      # "npm stage" needs npm 11.15 or later, newer than what Node 24 may bundle
+      - run: npm install -g npm@12.2.3
+      - run: npm ci
+      - run: npm run build
+      - run: npm stage publish
